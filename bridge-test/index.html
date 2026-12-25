@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الأنعام — صفحة اختبار الجسر والإشعارات</title>
+  <style>
+    :root {
+      --primary: #1B5E3A;
+      --primary-dark: #13452A;
+      --bg: #FAF9F6;
+      --card: #FFFFFF;
+      --ink: #1A1D1B;
+      --muted: #525854;
+      --border: #D9DFDB;
+      --error: #B3261E;
+      --soft-green: #E8F3EC;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    h1 { font-size: 1.25rem; margin: 0 0 8px; color: var(--primary); }
+    h2 { font-size: 1rem; margin: 0 0 10px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--soft-green);
+      color: var(--primary);
+    }
+    .status-pill.warn { background: #FDECEC; color: var(--error); }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    button {
+      min-height: 48px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      width: 100%;
+    }
+    button:active { background: var(--primary-dark); }
+    button.secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .token-box {
+      direction: ltr;
+      text-align: left;
+      word-break: break-all;
+      background: #F4F6F5;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.82rem;
+      margin: 10px 0;
+      min-height: 44px;
+    }
+    pre {
+      direction: ltr;
+      text-align: left;
+      background: #141715;
+      color: #E6F4EA;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.78rem;
+      overflow-x: auto;
+      max-height: 260px;
+      margin: 8px 0 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    input[type="file"] { width: 100%; padding: 8px 0; }
+    .meta { color: var(--muted); font-size: 0.85rem; margin: 4px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>الأنعام — اختبار الجسر والإشعارات (Phase 5.4)</h1>
+    <div id="bridgeStatus" class="status-pill warn">جارٍ التحقق من الجسر...</div>
+    <p class="meta" id="pageOrigin"></p>
+  </div>
+
+  <div class="card">
+    <h2>1) اختبار إشعارات الدفع (Push / FCM)</h2>
+    <div class="grid">
+      <button id="btnPushPerm">طلب صلاحية الإشعارات (requestPushPermission)</button>
+      <button id="btnGetToken">جلب وعرض FCM Token (getPushToken)</button>
+      <button id="btnCopyToken" class="secondary" disabled>نسخ التوكن (Copy Token)</button>
+      <button id="btnPushStatus" class="secondary">فحص حالة الصلاحية (getPermissionStatus: notifications)</button>
+      <button id="btnOpenSettings" class="secondary">فتح إعدادات التطبيق (openAppSettings)</button>
+      <button id="btnClearSession" class="secondary">تسجيل خروج وحذف التوكن (clearSession)</button>
+    </div>
+    <div id="tokenOutput" class="token-box">لم يتم جلب التوكن بعد.</div>
+  </div>
+
+  <div class="card">
+    <h2>2) باقي إجراءات الجسر والملفات</h2>
+    <div class="grid">
+      <button id="btnSyncRead" class="secondary">قراءة الجلسة (syncSession {})</button>
+      <button id="btnSyncWrite" class="secondary">حفظ جلسة تجريبية (syncSession write)</button>
+      <button id="btnLocation" class="secondary">الموقع (requestLocation)</button>
+      <button id="btnMedia" class="secondary">اختيار صورة (pickMedia gallery)</button>
+      <button id="btnPtrOff" class="secondary">إيقاف السحب للتحديث (setPullToRefresh: false)</button>
+      <button id="btnPtrOn" class="secondary">تفعيل السحب للتحديث (setPullToRefresh: true)</button>
+      <button id="btnExtUrl" class="secondary">رابط خارجي (openExternalUrl tel:)</button>
+    </div>
+    <p class="meta">اختبار رفع ملفات الويب (&lt;input type="file"&gt;):</p>
+    <input type="file" accept="image/*" multiple />
+    <input type="file" accept="image/*" capture="environment" />
+  </div>
+
+  <div class="card">
+    <h2>اختبار تقارير الأعطال (Crashlytics) — نسخ الاختبار فقط</h2>
+    <p class="meta">يعمل فقط لو التطبيق مبني بـ <code>--dart-define=ANNAM_TEST_HOOKS=true</code> (غير ذلك يرجع unsupported_action). عطل Dart لا يغلق التطبيق، وعطل Native يغلقه. في الحالتين: أغلق التطبيق وافتحه مرة أخرى (التقرير يُرسل عند الفتح التالي)، ثم راجع Firebase Console ← Crashlytics بعد دقائق.</p>
+    <div class="grid">
+      <button id="btnCrashDart" class="secondary">عطل Dart تجريبي (testCrash: dart)</button>
+      <button id="btnCrashNative" class="secondary">عطل Native تجريبي (testCrash: native)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3) LocalStorage &amp; سجل الأحداث والردود</h2>
+    <button id="btnRefreshStorage" class="secondary">تحديث عرض LocalStorage</button>
+    <pre id="storageBox"></pre>
+    <pre id="logBox"></pre>
+  </div>
+
+  <script>
+    const logBox = document.getElementById('logBox');
+    const storageBox = document.getElementById('storageBox');
+    const bridgeStatus = document.getElementById('bridgeStatus');
+    const pageOrigin = document.getElementById('pageOrigin');
+    const tokenOutput = document.getElementById('tokenOutput');
+    const btnCopyToken = document.getElementById('btnCopyToken');
+
+    let latestToken = '';
+
+    pageOrigin.textContent = 'Origin: ' + window.location.origin;
+
+    function appendLog(label, data) {
+      const time = new Date().toISOString().split('T')[1].slice(0, 8);
+      const text = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+      logBox.textContent = `[${time}] ${label}\n${text}\n\n` + logBox.textContent;
+    }
+
+    function refreshStorage() {
+      const snapshot = {
+        annam_network_status: localStorage.getItem('annam_network_status'),
+        annam_has_session: localStorage.getItem('annam_has_session'),
+        annam_access_token: localStorage.getItem('annam_access_token'),
+        annam_refresh_token: localStorage.getItem('annam_refresh_token')
+      };
+      storageBox.textContent = 'LocalStorage:\n' + JSON.stringify(snapshot, null, 2);
+    }
+
+    function isInApp() {
+      return typeof window !== 'undefined' && !!window.AnnamBridge;
+    }
+
+    let readyPromise;
+    function bridgeReady() {
+      if (!isInApp()) return Promise.resolve(false);
+      if (!readyPromise) {
+        readyPromise = new Promise((resolve) => {
+          if (window.flutter_inappwebview && window.flutter_inappwebview.callHandler) {
+            resolve(true);
+            return;
+          }
+          // Event-driven only (no timeout): the app fires this once the bridge is ready.
+          window.addEventListener('flutterInAppWebViewPlatformReady', () => resolve(true), { once: true });
+        });
+      }
+      return readyPromise;
+    }
+
+    async function callBridge(action, payload = {}) {
+      if (!(await bridgeReady())) {
+        return { ok: false, data: null, errorCode: 'not_in_app' };
+      }
+      try {
+        return await window.AnnamBridge.invoke(action, payload);
+      } catch (e) {
+        return { ok: false, data: null, errorCode: 'bridge_unavailable', detail: String(e) };
+      }
+    }
+
+    function setTokenDisplay(token, platform) {
+      latestToken = token || '';
+      if (latestToken) {
+        tokenOutput.textContent = latestToken;
+        btnCopyToken.textContent = 'نسخ التوكن (' + (platform || 'unknown') + ')';
+        btnCopyToken.disabled = false;
+      } else {
+        tokenOutput.textContent = 'لا يوجد توكن.';
+        btnCopyToken.textContent = 'نسخ التوكن (Copy Token)';
+        btnCopyToken.disabled = true;
+      }
+    }
+
+    bridgeReady().then((ready) => {
+      if (ready) {
+        bridgeStatus.textContent = 'متصل بـ AnnamBridge (النسخة ' + window.AnnamBridge.version + ')';
+        bridgeStatus.classList.remove('warn');
+      } else {
+        bridgeStatus.textContent = 'خارج التطبيق أو الجسر غير متاح (تأكد من HTTPS و ANNAM_WEB_URL)';
+        bridgeStatus.classList.add('warn');
+      }
+      refreshStorage();
+    });
+
+    [
+      'annam:connectivity',
+      'annam:session-synced',
+      'annam:session-cleared',
+      'annam:custom-tab-closed',
+      'annam:app-resumed',
+      'annam:push-token-refreshed',
+      'annam:notification-opened'
+    ].forEach((eventName) => {
+      window.addEventListener(eventName, (event) => {
+        appendLog('EVENT ' + eventName, event.detail ?? {});
+        if (eventName === 'annam:push-token-refreshed' && event.detail?.token) {
+          setTokenDisplay(event.detail.token, event.detail.platform);
+        }
+        refreshStorage();
+      });
+    });
+
+    document.getElementById('btnPushPerm').addEventListener('click', async () => {
+      const res = await callBridge('requestPushPermission', {});
+      appendLog('requestPushPermission', res);
+    });
+
+    document.getElementById('btnGetToken').addEventListener('click', async () => {
+      const res = await callBridge('getPushToken', {});
+      appendLog('getPushToken', res);
+      if (res.ok && res.data?.token) {
+        setTokenDisplay(res.data.token, res.data.platform);
+      } else {
+        tokenOutput.textContent = 'فشل جلب التوكن: ' + (res.errorCode || 'unknown');
+        btnCopyToken.disabled = true;
+      }
+    });
+
+    btnCopyToken.addEventListener('click', async () => {
+      if (!latestToken) return;
+      try {
+        await navigator.clipboard.writeText(latestToken);
+        appendLog('COPY', 'تم نسخ الـ FCM Token بنجاح');
+      } catch (e) {
+        appendLog('COPY_ERROR', 'تعذر النسخ التلقائي — حدد النص من الصندوق أعلاه وانسخه: ' + String(e));
+      }
+    });
+
+    document.getElementById('btnPushStatus').addEventListener('click', async () => {
+      const res = await callBridge('getPermissionStatus', { permission: 'notifications' });
+      appendLog('getPermissionStatus(notifications)', res);
+    });
+
+    document.getElementById('btnOpenSettings').addEventListener('click', async () => {
+      const res = await callBridge('openAppSettings', {});
+      appendLog('openAppSettings', res);
+    });
+
+    document.getElementById('btnClearSession').addEventListener('click', async () => {
+      const res = await callBridge('clearSession', {});
+      appendLog('clearSession', res);
+      setTokenDisplay('', '');
+      refreshStorage();
+    });
+
+    document.getElementById('btnSyncRead').addEventListener('click', async () => {
+      const res = await callBridge('syncSession', {});
+      appendLog('syncSession(read)', res);
+      refreshStorage();
+    });
+
+    document.getElementById('btnSyncWrite').addEventListener('click', async () => {
+      const res = await callBridge('syncSession', {
+        accessToken: 'test-access-token',
+        refreshToken: 'test-refresh-token'
+      });
+      appendLog('syncSession(write)', res);
+      refreshStorage();
+    });
+
+    document.getElementById('btnLocation').addEventListener('click', async () => {
+      const res = await callBridge('requestLocation', { accuracy: 'balanced' });
+      appendLog('requestLocation', res);
+    });
+
+    document.getElementById('btnMedia').addEventListener('click', async () => {
+      const res = await callBridge('pickMedia', { source: 'gallery', maxCount: 2 });
+      appendLog('pickMedia', res);
+    });
+
+    document.getElementById('btnPtrOff').addEventListener('click', async () => {
+      const res = await callBridge('setPullToRefresh', { enabled: false });
+      appendLog('setPullToRefresh(false)', res);
+    });
+
+    document.getElementById('btnPtrOn').addEventListener('click', async () => {
+      const res = await callBridge('setPullToRefresh', { enabled: true });
+      appendLog('setPullToRefresh(true)', res);
+    });
+
+    document.getElementById('btnExtUrl').addEventListener('click', async () => {
+      const res = await callBridge('openExternalUrl', { url: 'tel:+966500000000' });
+      appendLog('openExternalUrl', res);
+    });
+
+    document.getElementById('btnCrashDart').addEventListener('click', async () => {
+      const res = await callBridge('testCrash', { kind: 'dart' });
+      appendLog('testCrash dart', res);
+    });
+
+    document.getElementById('btnCrashNative').addEventListener('click', async () => {
+      const res = await callBridge('testCrash', { kind: 'native' });
+      appendLog('testCrash native', res);
+    });
+
+    document.getElementById('btnRefreshStorage').addEventListener('click', refreshStorage);
+  </script>
+</body>
+</html>
